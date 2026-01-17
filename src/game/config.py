@@ -60,5 +60,12 @@ OBSTACLE_ATTRACTION_RANGE = (
 OBSTACLE_ATTRACTION_FORCE = 0.05  # Acceleration per frame when in range
 OBSTACLE_DECELERATION = 0.02  # Rate at which velocity returns to base when not attracted
 
+# Boid behavior settings
+BOID_PERCEPTION_RANGE = 150.0  # How far an obstacle can see other obstacles
+BOID_SEPARATION_RANGE = 50.0   # Distance at which separation force becomes strong
+BOID_SEPARATION_FORCE = 0.1    # Strength of separation steering
+BOID_ALIGNMENT_FORCE = 0.05    # Strength of alignment steering
+BOID_COHESION_FORCE = 0.03     # Strength of cohesion steering
+
 # Font
 FONT_SIZE = 24

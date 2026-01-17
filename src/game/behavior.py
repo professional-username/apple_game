@@ -89,27 +89,89 @@ def update_player(state, mouse_x, mouse_y):
 
 
 def update_obstacles(state):
-    """Update obstacle positions."""
+    """Update obstacle positions with boid-like behavior."""
     speed_multiplier = 1.0 + (state.player.apples_collected * config.OBSTACLE_SPEED_INCREASE_PER_APPLE)
     player = state.player
     
-    for obstacle in state.obstacles:
-        # Calculate distance to player
-        dx = player.x - obstacle.x
-        dy = player.y - obstacle.y
-        distance = math.sqrt(dx*dx + dy*dy)
+    for i, obstacle in enumerate(state.obstacles):
+        # Initialize boid forces
+        separation_x = 0.0
+        separation_y = 0.0
+        alignment_x = 0.0
+        alignment_y = 0.0
+        cohesion_x = 0.0
+        cohesion_y = 0.0
         
-        # If within attraction range, accelerate towards player
-        if distance < config.OBSTACLE_ATTRACTION_RANGE and distance > 0:
+        nearby_count = 0
+        
+        # Find nearby obstacles for boid behavior
+        for j, other in enumerate(state.obstacles):
+            if i == j:
+                continue
+                
+            dx = other.x - obstacle.x
+            dy = other.y - obstacle.y
+            distance = math.sqrt(dx*dx + dy*dy)
+            
+            if distance < config.BOID_PERCEPTION_RANGE:
+                nearby_count += 1
+                
+                # Separation: move away if too close
+                if distance < config.BOID_SEPARATION_RANGE and distance > 0:
+                    # The closer, the stronger the repulsion
+                    force = config.BOID_SEPARATION_FORCE * (1.0 - distance / config.BOID_SEPARATION_RANGE)
+                    separation_x -= (dx / distance) * force
+                    separation_y -= (dy / distance) * force
+                
+                # Alignment: match velocity of nearby obstacles
+                alignment_x += other.vx
+                alignment_y += other.vy
+                
+                # Cohesion: move towards average position
+                cohesion_x += other.x
+                cohesion_y += other.y
+        
+        # Apply alignment if there are nearby obstacles
+        if nearby_count > 0:
+            # Normalize alignment to average
+            alignment_x /= nearby_count
+            alignment_y /= nearby_count
+            # Calculate alignment force (difference from current velocity)
+            align_diff_x = alignment_x - obstacle.vx
+            align_diff_y = alignment_y - obstacle.vy
+            # Apply alignment force
+            obstacle.vx += align_diff_x * config.BOID_ALIGNMENT_FORCE
+            obstacle.vy += align_diff_y * config.BOID_ALIGNMENT_FORCE
+            
+            # Apply cohesion
+            cohesion_x /= nearby_count
+            cohesion_y /= nearby_count
+            # Direction towards average position
+            coh_dx = cohesion_x - obstacle.x
+            coh_dy = cohesion_y - obstacle.y
+            coh_dist = math.sqrt(coh_dx*coh_dx + coh_dy*coh_dy)
+            if coh_dist > 0:
+                obstacle.vx += (coh_dx / coh_dist) * config.BOID_COHESION_FORCE
+                obstacle.vy += (coh_dy / coh_dist) * config.BOID_COHESION_FORCE
+        
+        # Apply separation force (always calculated, even if no nearby_count)
+        obstacle.vx += separation_x
+        obstacle.vy += separation_y
+        
+        # Player attraction (overrides boid behavior when in range)
+        dx_player = player.x - obstacle.x
+        dy_player = player.y - obstacle.y
+        distance_to_player = math.sqrt(dx_player*dx_player + dy_player*dy_player)
+        
+        if distance_to_player < config.OBSTACLE_ATTRACTION_RANGE and distance_to_player > 0:
             # Normalize direction to player
-            dx /= distance
-            dy /= distance
-            # Apply attraction force
-            obstacle.vx += dx * config.OBSTACLE_ATTRACTION_FORCE
-            obstacle.vy += dy * config.OBSTACLE_ATTRACTION_FORCE
+            dx_player /= distance_to_player
+            dy_player /= distance_to_player
+            # Apply attraction force (stronger than boid forces)
+            obstacle.vx += dx_player * config.OBSTACLE_ATTRACTION_FORCE
+            obstacle.vy += dy_player * config.OBSTACLE_ATTRACTION_FORCE
         else:
             # When outside attraction range, decelerate towards base velocity
-            # Calculate current speed and direction
             current_speed = math.sqrt(obstacle.vx**2 + obstacle.vy**2)
             base_speed = math.sqrt(obstacle.base_vx**2 + obstacle.base_vy**2)
             
@@ -122,7 +184,6 @@ def update_obstacles(state):
                 # Ensure we don't decelerate below base speed
                 new_speed = math.sqrt(obstacle.vx**2 + obstacle.vy**2)
                 if new_speed < base_speed:
-                    # Normalize and set to base speed
                     if new_speed > 0:
                         obstacle.vx = (obstacle.vx / new_speed) * base_speed
                         obstacle.vy = (obstacle.vy / new_speed) * base_speed
@@ -131,7 +192,6 @@ def update_obstacles(state):
                         obstacle.vy = obstacle.base_vy
             else:
                 # If current speed is at or below base speed, maintain base velocity
-                # This helps prevent obstacles from becoming too slow
                 obstacle.vx = obstacle.base_vx
                 obstacle.vy = obstacle.base_vy
         
