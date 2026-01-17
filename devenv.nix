@@ -28,6 +28,9 @@
     libGL
     libdrm
 
+    # SDL2 mixer for audio support
+    SDL2_mixer
+
     # Wayland
     # wayland
     # libxkbcommon

@@ -12,7 +12,7 @@ from game import config
 
 
 def load_sounds():
-    """Load all sound effects."""
+    """Load all sound effects. Returns empty dict if mixer fails."""
     sounds = {}
     assets_dir = os.path.join(os.path.dirname(__file__), "..", "assets")
 
@@ -23,14 +23,25 @@ def load_sounds():
         "game_over": "game-over.mp3",
     }
 
-    # Initialize mixer
-    pygame.mixer.init()
+    # Try to initialize mixer, fall back silently if unavailable
+    try:
+        pygame.mixer.init()
+        mixer_available = pygame.mixer.get_init() is not None
+    except (NotImplementedError, pygame.error):
+        mixer_available = False
+
+    if not mixer_available:
+        print("Warning: pygame.mixer not available. Sound effects disabled.")
+        return sounds
 
     for key, filename in sound_files.items():
         path = os.path.join(assets_dir, filename)
-        print(path)
         if os.path.exists(path):
-            sounds[key] = pygame.mixer.Sound(path)
+            try:
+                sounds[key] = pygame.mixer.Sound(path)
+            except pygame.error as e:
+                print(f"Warning: Could not load sound {filename}: {e}")
+                sounds[key] = None
         else:
             print(f"Warning: Sound file not found: {path}")
             sounds[key] = None
