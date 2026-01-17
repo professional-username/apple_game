@@ -12,8 +12,8 @@ OBSTACLE_IMAGE_PATH = os.path.join(ASSETS_DIR, "fox.png")
 GRASS_IMAGE_PATH = os.path.join(ASSETS_DIR, "grass.png")
 
 # Sprite scaling (original sprites are 16x16)
-SPRITE_BASE_SIZE = 48
-SPRITE_SCALE_FACTOR = 1.0  # Scale up pixel art
+SPRITE_BASE_SIZE = 16
+SPRITE_SCALE_FACTOR = 3.0  # Scale up pixel art (16 * 3 = 48)
 
 # Screen dimensions
 SCREEN_WIDTH = 800

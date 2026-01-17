@@ -50,24 +50,25 @@ def _init_grass_tiles():
     tile_width = grass_image.get_width()
     tile_height = grass_image.get_height()
     
-    # When rotating, the image may extend beyond its original size
-    # The maximum dimension after rotation is the diagonal of the original tile
-    max_dim = int(math.sqrt(tile_width**2 + tile_height**2))
+    # Since tiles are squares, rotating by multiples of 90 degrees won't change dimensions
+    # So we can use tile_width directly
+    # But to be safe, use max dimension (which is tile_width since it's a square)
+    max_dim = tile_width
     
-    # Calculate number of tiles needed to cover the screen with overlap
-    # Use max_dim to ensure no gaps
-    num_x = config.SCREEN_WIDTH // max_dim + 3
-    num_y = config.SCREEN_HEIGHT // max_dim + 3
+    # Calculate number of tiles needed to cover the screen
+    # Add 1 to ensure coverage (ceil division)
+    num_x = (config.SCREEN_WIDTH + max_dim - 1) // max_dim + 1
+    num_y = (config.SCREEN_HEIGHT + max_dim - 1) // max_dim + 1
     
-    # Generate tiles with random rotations
+    # Generate tiles with rotations only at 0, 90, 180, 270 degrees
     _grass_tiles = []
     for i in range(num_x):
         for j in range(num_y):
-            # Position tiles with some overlap
-            x = i * max_dim - max_dim // 2
-            y = j * max_dim - max_dim // 2
-            # Random angle in degrees
-            angle = random.uniform(0, 360)
+            # Position tiles
+            x = i * max_dim
+            y = j * max_dim
+            # Random angle from [0, 90, 180, 270]
+            angle = random.choice([0, 90, 180, 270])
             # Store tile data: (image, x, y, angle)
             _grass_tiles.append((grass_image, x, y, angle))
 
@@ -90,7 +91,7 @@ def _get_player_image(angle):
     return rotated
 
 def draw_grass_background(screen):
-    """Draw tiled grass background with random rotations."""
+    """Draw tiled grass background with random 90-degree rotations."""
     global _grass_tiles
     if _grass_tiles is None:
         _init_grass_tiles()
@@ -101,12 +102,14 @@ def draw_grass_background(screen):
         return
     
     for grass_image, x, y, angle in _grass_tiles:
-        # Rotate the grass tile
-        rotated = pygame.transform.rotate(grass_image, angle)
-        # Get the rect to center the rotated image at (x, y)
-        rect = rotated.get_rect(center=(x + grass_image.get_width() // 2, 
-                                         y + grass_image.get_height() // 2))
-        screen.blit(rotated, rect)
+        # Rotate the grass tile (only 0, 90, 180, 270 degrees)
+        if angle == 0:
+            rotated = grass_image
+        else:
+            rotated = pygame.transform.rotate(grass_image, angle)
+        # Since rotations are multiples of 90, dimensions remain the same
+        # So we can blit directly at (x, y)
+        screen.blit(rotated, (x, y))
 
 def draw_player(screen, player, mouse_x, mouse_y):
     """Draw the player character facing the mouse."""
