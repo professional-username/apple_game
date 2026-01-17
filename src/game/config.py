@@ -9,6 +9,7 @@ ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
 PLAYER_IMAGE_PATH = os.path.join(ASSETS_DIR, "hedgehog.png")
 APPLE_IMAGE_PATH = os.path.join(ASSETS_DIR, "apple.png")
 OBSTACLE_IMAGE_PATH = os.path.join(ASSETS_DIR, "fox.png")
+GRASS_IMAGE_PATH = os.path.join(ASSETS_DIR, "grass.png")
 
 # Sprite scaling (original sprites are 16x16)
 SPRITE_BASE_SIZE = 48

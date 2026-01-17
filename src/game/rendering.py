@@ -5,10 +5,14 @@ Functions for rendering game elements.
 import pygame
 import os
 import math
+import random
 from . import config
 
 # Global cache for loaded and scaled images
 _image_cache = {}
+
+# Grass background data
+_grass_tiles = None
 
 def _load_image(path, scale=1.0):
     """Load and scale an image, caching the result."""
@@ -30,6 +34,43 @@ def _load_image(path, scale=1.0):
     _image_cache[cache_key] = image
     return image
 
+def _init_grass_tiles():
+    """Initialize grass tile positions and rotations."""
+    global _grass_tiles
+    if _grass_tiles is not None:
+        return
+    
+    # Load grass image
+    grass_image = _load_image(config.GRASS_IMAGE_PATH, config.SPRITE_SCALE_FACTOR)
+    if grass_image is None:
+        _grass_tiles = []
+        return
+    
+    # Get tile dimensions
+    tile_width = grass_image.get_width()
+    tile_height = grass_image.get_height()
+    
+    # When rotating, the image may extend beyond its original size
+    # The maximum dimension after rotation is the diagonal of the original tile
+    max_dim = int(math.sqrt(tile_width**2 + tile_height**2))
+    
+    # Calculate number of tiles needed to cover the screen with overlap
+    # Use max_dim to ensure no gaps
+    num_x = config.SCREEN_WIDTH // max_dim + 3
+    num_y = config.SCREEN_HEIGHT // max_dim + 3
+    
+    # Generate tiles with random rotations
+    _grass_tiles = []
+    for i in range(num_x):
+        for j in range(num_y):
+            # Position tiles with some overlap
+            x = i * max_dim - max_dim // 2
+            y = j * max_dim - max_dim // 2
+            # Random angle in degrees
+            angle = random.uniform(0, 360)
+            # Store tile data: (image, x, y, angle)
+            _grass_tiles.append((grass_image, x, y, angle))
+
 def _get_player_image(angle):
     """Get the player image rotated to face the given angle (in radians)."""
     # Load base image
@@ -47,6 +88,25 @@ def _get_player_image(angle):
     # Rotate the image (negative because pygame rotates clockwise)
     rotated = pygame.transform.rotate(base_image, -degrees)
     return rotated
+
+def draw_grass_background(screen):
+    """Draw tiled grass background with random rotations."""
+    global _grass_tiles
+    if _grass_tiles is None:
+        _init_grass_tiles()
+    
+    if not _grass_tiles:
+        # Fallback to solid color if grass image not found
+        screen.fill(config.BACKGROUND_COLOR)
+        return
+    
+    for grass_image, x, y, angle in _grass_tiles:
+        # Rotate the grass tile
+        rotated = pygame.transform.rotate(grass_image, angle)
+        # Get the rect to center the rotated image at (x, y)
+        rect = rotated.get_rect(center=(x + grass_image.get_width() // 2, 
+                                         y + grass_image.get_height() // 2))
+        screen.blit(rotated, rect)
 
 def draw_player(screen, player, mouse_x, mouse_y):
     """Draw the player character facing the mouse."""
@@ -125,8 +185,8 @@ def draw_game_over(screen, font, game_won):
 
 def render_all(screen, font, state, mouse_x, mouse_y):
     """Render all game elements."""
-    # Clear screen
-    screen.fill(config.BACKGROUND_COLOR)
+    # Draw grass background
+    draw_grass_background(screen)
     
     # Draw game elements
     for apple in state.apples:
