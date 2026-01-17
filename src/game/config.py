@@ -11,8 +11,8 @@ APPLE_IMAGE_PATH = os.path.join(ASSETS_DIR, "apple.png")
 OBSTACLE_IMAGE_PATH = os.path.join(ASSETS_DIR, "fox.png")
 
 # Sprite scaling (original sprites are 16x16)
-SPRITE_BASE_SIZE = 16
-SPRITE_SCALE_FACTOR = 3.0  # Scale up pixel art
+SPRITE_BASE_SIZE = 48
+SPRITE_SCALE_FACTOR = 1.0  # Scale up pixel art
 
 # Screen dimensions
 SCREEN_WIDTH = 800
@@ -58,14 +58,16 @@ OBSTACLE_ATTRACTION_RANGE = (
     200  # Pixels within which obstacles accelerate towards player
 )
 OBSTACLE_ATTRACTION_FORCE = 0.05  # Acceleration per frame when in range
-OBSTACLE_DECELERATION = 0.02  # Rate at which velocity returns to base when not attracted
+OBSTACLE_DECELERATION = (
+    0.02  # Rate at which velocity returns to base when not attracted
+)
 
 # Boid behavior settings
 BOID_PERCEPTION_RANGE = 150.0  # How far an obstacle can see other obstacles
-BOID_SEPARATION_RANGE = 50.0   # Distance at which separation force becomes strong
-BOID_SEPARATION_FORCE = 0.1    # Strength of separation steering
-BOID_ALIGNMENT_FORCE = 0.05    # Strength of alignment steering
-BOID_COHESION_FORCE = 0.03     # Strength of cohesion steering
+BOID_SEPARATION_RANGE = 50.0  # Distance at which separation force becomes strong
+BOID_SEPARATION_FORCE = 0.1  # Strength of separation steering
+BOID_ALIGNMENT_FORCE = 0.05  # Strength of alignment steering
+BOID_COHESION_FORCE = 0.03  # Strength of cohesion steering
 
 # Font
 FONT_SIZE = 24
