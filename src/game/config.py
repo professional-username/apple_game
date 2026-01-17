@@ -10,6 +10,10 @@ PLAYER_IMAGE_PATH = os.path.join(ASSETS_DIR, 'hedgehog.png')
 APPLE_IMAGE_PATH = os.path.join(ASSETS_DIR, 'apple.png')
 OBSTACLE_IMAGE_PATH = os.path.join(ASSETS_DIR, 'fox.png')
 
+# Sprite scaling (original sprites are 16x16)
+SPRITE_BASE_SIZE = 16
+SPRITE_SCALE_FACTOR = 3.0  # Scale up pixel art
+
 # Screen dimensions
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
@@ -28,22 +32,24 @@ PLAYER_MAX_SPEED = 8
 PLAYER_ACCELERATION = 0.5
 PLAYER_FRICTION = 0.92
 # Player size will be determined by sprite dimensions
-PLAYER_SCALE = 0.5  # Scale factor for player sprite
-PLAYER_RADIUS = 25  # Approximate collision radius for player
+PLAYER_SCALE = SPRITE_SCALE_FACTOR  # Scale factor for player sprite
+PLAYER_RADIUS = int(SPRITE_BASE_SIZE * SPRITE_SCALE_FACTOR * 0.5)  # Approximate collision radius for player
 
 # Apple settings
-APPLE_SCALE = 0.4
-APPLE_RADIUS = 20   # Approximate collision radius for apple
+APPLE_SCALE = SPRITE_SCALE_FACTOR
+APPLE_RADIUS = int(SPRITE_BASE_SIZE * SPRITE_SCALE_FACTOR * 0.5)   # Approximate collision radius for apple
 APPLE_SPAWN_INTERVAL = 2000  # milliseconds
 MAX_APPLES = 5
 
 # Obstacle settings
-OBSTACLE_SCALE = 0.5
-OBSTACLE_RADIUS = 30  # Approximate collision radius for obstacle
+OBSTACLE_SCALE = SPRITE_SCALE_FACTOR
+OBSTACLE_RADIUS = int(SPRITE_BASE_SIZE * SPRITE_SCALE_FACTOR * 0.5)  # Approximate collision radius for obstacle
 OBSTACLE_COUNT = 5
 OBSTACLE_MIN_SPEED = 0.5
 OBSTACLE_MAX_SPEED = 2.0
 OBSTACLE_BOUNCE = True
+OBSTACLE_ATTRACTION_RANGE = 200  # Pixels within which obstacles accelerate towards player
+OBSTACLE_ATTRACTION_FORCE = 0.05  # Acceleration per frame when in range
 
 # Font
 FONT_SIZE = 24

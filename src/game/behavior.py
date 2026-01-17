@@ -91,9 +91,24 @@ def update_player(state, mouse_x, mouse_y):
 def update_obstacles(state):
     """Update obstacle positions."""
     speed_multiplier = 1.0 + (state.player.apples_collected * config.OBSTACLE_SPEED_INCREASE_PER_APPLE)
+    player = state.player
     
     for obstacle in state.obstacles:
-        # Update position
+        # Calculate distance to player
+        dx = player.x - obstacle.x
+        dy = player.y - obstacle.y
+        distance = math.sqrt(dx*dx + dy*dy)
+        
+        # If within attraction range, accelerate towards player
+        if distance < config.OBSTACLE_ATTRACTION_RANGE and distance > 0:
+            # Normalize direction to player
+            dx /= distance
+            dy /= distance
+            # Apply attraction force
+            obstacle.vx += dx * config.OBSTACLE_ATTRACTION_FORCE
+            obstacle.vy += dy * config.OBSTACLE_ATTRACTION_FORCE
+        
+        # Update position with speed multiplier
         obstacle.x += obstacle.vx * speed_multiplier
         obstacle.y += obstacle.vy * speed_multiplier
         

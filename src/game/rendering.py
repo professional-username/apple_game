@@ -37,12 +37,15 @@ def _get_player_image(angle):
     if base_image is None:
         return None
     
-    # Convert angle from radians to degrees, and adjust so that 0 degrees points up
-    # In pygame, 0 degrees points to the right, so we need to adjust
-    # The sprite's "up" direction should face the mouse
-    degrees = math.degrees(angle) - 90  # Adjust so 0 degrees is up
-    # Rotate the image
-    rotated = pygame.transform.rotate(base_image, -degrees)  # Negative because pygame rotates clockwise
+    # Convert angle from radians to degrees
+    degrees = math.degrees(angle)
+    # The angle points from player to mouse
+    # We want the sprite to face towards the mouse, which means its "up" should point in that direction
+    # The sprite's natural "up" is at -90 degrees in pygame's coordinate system
+    # So we need to rotate the sprite by (angle - (-90)) = angle + 90
+    degrees = degrees + 90
+    # Rotate the image (negative because pygame rotates clockwise)
+    rotated = pygame.transform.rotate(base_image, -degrees)
     return rotated
 
 def draw_player(screen, player, mouse_x, mouse_y):
@@ -61,7 +64,7 @@ def draw_player(screen, player, mouse_x, mouse_y):
             screen,
             (100, 200, 255),
             (int(player.x), int(player.y)),
-            20
+            config.PLAYER_RADIUS
         )
     else:
         # Get the rect centered at player position
@@ -77,7 +80,7 @@ def draw_apple(screen, apple):
             screen,
             (255, 80, 80),
             (int(apple.x), int(apple.y)),
-            15
+            config.APPLE_RADIUS
         )
     else:
         rect = apple_image.get_rect(center=(int(apple.x), int(apple.y)))
@@ -92,7 +95,7 @@ def draw_obstacle(screen, obstacle):
             screen,
             (255, 255, 100),
             (int(obstacle.x), int(obstacle.y)),
-            25
+            config.OBSTACLE_RADIUS
         )
     else:
         rect = obstacle_image.get_rect(center=(int(obstacle.x), int(obstacle.y)))
