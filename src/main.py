@@ -46,7 +46,7 @@ def main():
         update_game_state(state, mouse_x, mouse_y, current_time)
         
         # Render everything
-        render_all(screen, font, state)
+        render_all(screen, font, state, mouse_x, mouse_y)
         
         # Update display
         pygame.display.flip()

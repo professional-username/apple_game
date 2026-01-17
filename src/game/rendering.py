@@ -3,38 +3,100 @@ Functions for rendering game elements.
 """
 
 import pygame
+import os
+import math
 from . import config
 
+# Global cache for loaded and scaled images
+_image_cache = {}
 
-def draw_player(screen, player):
-    """Draw the player character."""
-    pygame.draw.circle(
-        screen,
-        config.PLAYER_COLOR,
-        (int(player.x), int(player.y)),
-        config.PLAYER_RADIUS
-    )
+def _load_image(path, scale=1.0):
+    """Load and scale an image, caching the result."""
+    cache_key = (path, scale)
+    if cache_key in _image_cache:
+        return _image_cache[cache_key]
+    
+    if not os.path.exists(path):
+        # Fallback to a colored circle if image not found
+        _image_cache[cache_key] = None
+        return None
+    
+    image = pygame.image.load(path).convert_alpha()
+    if scale != 1.0:
+        orig_width, orig_height = image.get_size()
+        new_size = (int(orig_width * scale), int(orig_height * scale))
+        image = pygame.transform.smoothscale(image, new_size)
+    
+    _image_cache[cache_key] = image
+    return image
 
+def _get_player_image(angle):
+    """Get the player image rotated to face the given angle (in radians)."""
+    # Load base image
+    base_image = _load_image(config.PLAYER_IMAGE_PATH, config.PLAYER_SCALE)
+    if base_image is None:
+        return None
+    
+    # Convert angle from radians to degrees, and adjust so that 0 degrees points up
+    # In pygame, 0 degrees points to the right, so we need to adjust
+    # The sprite's "up" direction should face the mouse
+    degrees = math.degrees(angle) - 90  # Adjust so 0 degrees is up
+    # Rotate the image
+    rotated = pygame.transform.rotate(base_image, -degrees)  # Negative because pygame rotates clockwise
+    return rotated
+
+def draw_player(screen, player, mouse_x, mouse_y):
+    """Draw the player character facing the mouse."""
+    # Calculate angle to mouse
+    dx = mouse_x - player.x
+    dy = mouse_y - player.y
+    angle = math.atan2(dy, dx)  # Result in radians
+    
+    # Get rotated player image
+    player_image = _get_player_image(angle)
+    
+    if player_image is None:
+        # Fallback to a circle
+        pygame.draw.circle(
+            screen,
+            (100, 200, 255),
+            (int(player.x), int(player.y)),
+            20
+        )
+    else:
+        # Get the rect centered at player position
+        rect = player_image.get_rect(center=(int(player.x), int(player.y)))
+        screen.blit(player_image, rect)
 
 def draw_apple(screen, apple):
-    """Draw an apple."""
-    pygame.draw.circle(
-        screen,
-        config.APPLE_COLOR,
-        (int(apple.x), int(apple.y)),
-        config.APPLE_RADIUS
-    )
-
+    """Draw an apple sprite."""
+    apple_image = _load_image(config.APPLE_IMAGE_PATH, config.APPLE_SCALE)
+    if apple_image is None:
+        # Fallback to a circle
+        pygame.draw.circle(
+            screen,
+            (255, 80, 80),
+            (int(apple.x), int(apple.y)),
+            15
+        )
+    else:
+        rect = apple_image.get_rect(center=(int(apple.x), int(apple.y)))
+        screen.blit(apple_image, rect)
 
 def draw_obstacle(screen, obstacle):
-    """Draw an obstacle."""
-    pygame.draw.circle(
-        screen,
-        config.OBSTACLE_COLOR,
-        (int(obstacle.x), int(obstacle.y)),
-        config.OBSTACLE_RADIUS
-    )
-
+    """Draw an obstacle sprite."""
+    obstacle_image = _load_image(config.OBSTACLE_IMAGE_PATH, config.OBSTACLE_SCALE)
+    if obstacle_image is None:
+        # Fallback to a circle
+        pygame.draw.circle(
+            screen,
+            (255, 255, 100),
+            (int(obstacle.x), int(obstacle.y)),
+            25
+        )
+    else:
+        rect = obstacle_image.get_rect(center=(int(obstacle.x), int(obstacle.y)))
+        screen.blit(obstacle_image, rect)
 
 def draw_ui(screen, font, player):
     """Draw the game UI (score, lives)."""
@@ -58,7 +120,7 @@ def draw_game_over(screen, font, game_won):
     screen.blit(text, text_rect)
 
 
-def render_all(screen, font, state):
+def render_all(screen, font, state, mouse_x, mouse_y):
     """Render all game elements."""
     # Clear screen
     screen.fill(config.BACKGROUND_COLOR)
@@ -70,7 +132,7 @@ def render_all(screen, font, state):
     for obstacle in state.obstacles:
         draw_obstacle(screen, obstacle)
     
-    draw_player(screen, state.player)
+    draw_player(screen, state.player, mouse_x, mouse_y)
     
     # Draw UI
     draw_ui(screen, font, state.player)
