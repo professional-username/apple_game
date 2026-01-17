@@ -12,8 +12,8 @@ OBSTACLE_IMAGE_PATH = os.path.join(ASSETS_DIR, "fox.png")
 GRASS_IMAGE_PATH = os.path.join(ASSETS_DIR, "grass.png")
 
 # Sprite scaling (original sprites are 16x16)
-SPRITE_BASE_SIZE = 16
-SPRITE_SCALE_FACTOR = 3.0  # Scale up pixel art (16 * 3 = 48)
+SPRITE_BASE_SIZE = 48
+SPRITE_SCALE_FACTOR = 1.0  # Scale up pixel art (16 * 3 = 48)
 
 # Screen dimensions
 SCREEN_WIDTH = 800
@@ -25,7 +25,7 @@ TEXT_COLOR = (240, 240, 240)
 
 # Game settings
 INITIAL_LIVES = 3
-APPLES_TO_WIN = 10
+APPLES_TO_WIN = 15
 OBSTACLE_SPEED_INCREASE_PER_APPLE = 0.2
 
 # Player physics

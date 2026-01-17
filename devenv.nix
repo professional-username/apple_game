@@ -7,6 +7,7 @@
   # env.SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR = 0;
   # env.SDL_HINT_VIDEO_HIGHDPI_DISABLED = 1;
   env.SDL_VIDEODRIVER = "x11";
+  env.LD_LIBRARY_PATH = "$LD_LIBRARY_PATH:${pkgs.glib}/lib";
 
   # https://devenv.sh/packages/
 
@@ -29,6 +30,7 @@
     libdrm
 
     # SDL2 mixer for audio support
+    glib
     SDL2_mixer
 
     # Wayland
