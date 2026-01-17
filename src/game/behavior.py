@@ -250,7 +250,7 @@ def check_collisions(state):
             break  # Only one collision per frame
 
 
-def update_game_state(state, mouse_x, mouse_y, current_time):
+def update_game_state(state, mouse_x, mouse_y, current_time, sounds=None):
     """Update all game state elements."""
     if state.game_over or state.game_won:
         return

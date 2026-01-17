@@ -5,9 +5,36 @@ Main entry point for the game.
 import pygame
 import sys
 import time
+import os
 from game.behavior import create_initial_state, update_game_state
 from game.rendering import render_all
 from game import config
+
+
+def load_sounds():
+    """Load all sound effects."""
+    sounds = {}
+    assets_dir = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
+    
+    sound_files = {
+        'eat': 'eating-sound-effect.mp3',
+        'ouch': 'ouch-sound-effect.mp3',
+        'victory': 'victory.mp3',
+        'game_over': 'game-over.mp3'
+    }
+    
+    # Initialize mixer
+    pygame.mixer.init()
+    
+    for key, filename in sound_files.items():
+        path = os.path.join(assets_dir, filename)
+        if os.path.exists(path):
+            sounds[key] = pygame.mixer.Sound(path)
+        else:
+            print(f"Warning: Sound file not found: {path}")
+            sounds[key] = None
+    
+    return sounds
 
 
 def main():
@@ -21,8 +48,17 @@ def main():
     # Initialize font
     font = pygame.font.SysFont(None, config.FONT_SIZE)
     
+    # Load sounds
+    sounds = load_sounds()
+    
     # Create initial game state
     state = create_initial_state()
+    
+    # Track previous state to detect changes
+    prev_apples_collected = state.player.apples_collected
+    prev_lives = state.player.lives
+    prev_game_over = state.game_over
+    prev_game_won = state.game_won
     
     # Main game loop
     running = True
@@ -39,11 +75,36 @@ def main():
                 if event.key == pygame.K_r and (state.game_over or state.game_won):
                     # Restart game
                     state = create_initial_state()
+                    prev_apples_collected = state.player.apples_collected
+                    prev_lives = state.player.lives
+                    prev_game_over = state.game_over
+                    prev_game_won = state.game_won
                 elif event.key == pygame.K_ESCAPE:
                     running = False
         
         # Update game state
-        update_game_state(state, mouse_x, mouse_y, current_time)
+        update_game_state(state, mouse_x, mouse_y, current_time, sounds)
+        
+        # Check for state changes to play sounds
+        if state.player.apples_collected > prev_apples_collected:
+            if sounds.get('eat'):
+                sounds['eat'].play()
+            prev_apples_collected = state.player.apples_collected
+        
+        if state.player.lives < prev_lives:
+            if sounds.get('ouch'):
+                sounds['ouch'].play()
+            prev_lives = state.player.lives
+        
+        if state.game_over and not prev_game_over:
+            if sounds.get('game_over'):
+                sounds['game_over'].play()
+            prev_game_over = state.game_over
+        
+        if state.game_won and not prev_game_won:
+            if sounds.get('victory'):
+                sounds['victory'].play()
+            prev_game_won = state.game_won
         
         # Render everything
         render_all(screen, font, state, mouse_x, mouse_y)
