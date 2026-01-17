@@ -58,6 +58,7 @@ OBSTACLE_ATTRACTION_RANGE = (
     200  # Pixels within which obstacles accelerate towards player
 )
 OBSTACLE_ATTRACTION_FORCE = 0.05  # Acceleration per frame when in range
+OBSTACLE_DECELERATION = 0.02  # Rate at which velocity returns to base when not attracted
 
 # Font
 FONT_SIZE = 24

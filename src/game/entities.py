@@ -30,6 +30,9 @@ class Obstacle:
         self.y = y
         self.vx = vx
         self.vy = vy
+        # Store base velocity for deceleration
+        self.base_vx = vx
+        self.base_vy = vy
 
 
 class GameState:

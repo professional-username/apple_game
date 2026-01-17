@@ -107,6 +107,33 @@ def update_obstacles(state):
             # Apply attraction force
             obstacle.vx += dx * config.OBSTACLE_ATTRACTION_FORCE
             obstacle.vy += dy * config.OBSTACLE_ATTRACTION_FORCE
+        else:
+            # When outside attraction range, decelerate towards base velocity
+            # Calculate current speed and direction
+            current_speed = math.sqrt(obstacle.vx**2 + obstacle.vy**2)
+            base_speed = math.sqrt(obstacle.base_vx**2 + obstacle.base_vy**2)
+            
+            if current_speed > base_speed:
+                # Decelerate proportionally
+                decel_factor = 1.0 - config.OBSTACLE_DECELERATION
+                obstacle.vx *= decel_factor
+                obstacle.vy *= decel_factor
+                
+                # Ensure we don't decelerate below base speed
+                new_speed = math.sqrt(obstacle.vx**2 + obstacle.vy**2)
+                if new_speed < base_speed:
+                    # Normalize and set to base speed
+                    if new_speed > 0:
+                        obstacle.vx = (obstacle.vx / new_speed) * base_speed
+                        obstacle.vy = (obstacle.vy / new_speed) * base_speed
+                    else:
+                        obstacle.vx = obstacle.base_vx
+                        obstacle.vy = obstacle.base_vy
+            else:
+                # If current speed is at or below base speed, maintain base velocity
+                # This helps prevent obstacles from becoming too slow
+                obstacle.vx = obstacle.base_vx
+                obstacle.vy = obstacle.base_vy
         
         # Update position with speed multiplier
         obstacle.x += obstacle.vx * speed_multiplier
@@ -116,8 +143,10 @@ def update_obstacles(state):
         if config.OBSTACLE_BOUNCE:
             if obstacle.x <= config.OBSTACLE_RADIUS or obstacle.x >= config.SCREEN_WIDTH - config.OBSTACLE_RADIUS:
                 obstacle.vx *= -1
+                obstacle.base_vx *= -1  # Also reverse base velocity for consistency
             if obstacle.y <= config.OBSTACLE_RADIUS or obstacle.y >= config.SCREEN_HEIGHT - config.OBSTACLE_RADIUS:
                 obstacle.vy *= -1
+                obstacle.base_vy *= -1
             
             # Keep within bounds
             obstacle.x = max(config.OBSTACLE_RADIUS, min(config.SCREEN_WIDTH - config.OBSTACLE_RADIUS, obstacle.x))
